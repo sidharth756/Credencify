@@ -123,4 +123,4 @@ function LoginCard() {
   );
 }
 
-export default LoginCar
+export default LoginCard
