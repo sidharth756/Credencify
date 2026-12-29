@@ -60,7 +60,7 @@ function VerificationSuccess() {
     formData.append("file", file);
     formData.append("expectedCertificateId", certificate?.certificateId ?? "");
     formData.append("verifiedBy", verifiedBy);
-    const GW = "http://" + window.location.hostname + ":9000";
+    const GW = (import.meta.env.VITE_API_URL || "http://" + window.location.hostname + ":9000").replace(/\/+$/, "");
 
     let result = null;
     let error = "";

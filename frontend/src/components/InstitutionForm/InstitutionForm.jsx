@@ -1,7 +1,7 @@
 import { useState } from "react";
 import styles from "./InstitutionForm.module.css";
 
-const GW = "http://" + window.location.hostname + ":9000";
+const GW = (import.meta.env.VITE_API_URL || "http://" + window.location.hostname + ":9000").replace(/\/+$/, "");
 
 export default function InstitutionForm({ hideTitle = false, onSuccess }) {
     const [user] = useState(() => {

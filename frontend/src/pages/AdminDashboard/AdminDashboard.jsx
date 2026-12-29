@@ -10,7 +10,7 @@ import { MdOutlineSecurity } from "react-icons/md";
 import { BsBarChartLine } from "react-icons/bs";
 import s from "./AdminDashboard.module.css";
 
-const GW = "http://" + window.location.hostname + ":9000";
+const GW = (import.meta.env.VITE_API_URL || "http://" + window.location.hostname + ":9000").replace(/\/+$/, "");
 
 /* ─── Sidebar nav ─── */
 const NAV = [
@@ -601,7 +601,7 @@ export default function AdminDashboard() {
 
                   {/* Footer */}
                   <footer className={s.footer}>
-                    <span>© 2024 Credencify. All rights reserved.</span>
+                    <span>© 2026 Credencify. All rights reserved.</span>
                     <span>Version 1.0.0</span>
                   </footer>
                 </>

@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { FiUsers, FiShield, FiDatabase, FiCpu, FiLogOut, FiActivity, FiTool } from "react-icons/fi";
 import styles from "./Mods.module.css";
 
-const GW = "http://" + window.location.hostname + ":9000";
+const GW = (import.meta.env.VITE_API_URL || "http://" + window.location.hostname + ":9000").replace(/\/+$/, "");
 
 export default function Mods() {
     const navigate = useNavigate();

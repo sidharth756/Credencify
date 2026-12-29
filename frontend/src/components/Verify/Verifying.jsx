@@ -6,7 +6,7 @@ import { GrStatusPlaceholder } from "react-icons/gr"; // Fallback node icon
 import { MdOutlineSecurity } from "react-icons/md";
 import styles from "./Verifying.module.css";
 
-const GW = "http://" + window.location.hostname + ":9000";
+const GW = (import.meta.env.VITE_API_URL || "http://" + window.location.hostname + ":9000").replace(/\/+$/, "");
 
 function Verifying() {
   const location = useLocation();

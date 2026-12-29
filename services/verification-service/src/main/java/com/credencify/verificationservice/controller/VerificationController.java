@@ -6,9 +6,11 @@ import com.credencify.verificationservice.service.VerificationService;
 import com.credencify.verificationservice.entity.VerificationLog;
 import com.credencify.verificationservice.entity.AuditLog;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.*;
@@ -21,16 +23,35 @@ public class VerificationController {
 
     private final VerificationService verificationService;
 
-    // Service health endpoints — actual running ports
-    private static final Map<String, String> SERVICE_HEALTH_URLS = new LinkedHashMap<>();
-    static {
-        SERVICE_HEALTH_URLS.put("API Gateway",           "http://localhost:9000/actuator/health");
-        SERVICE_HEALTH_URLS.put("Auth Service",          "http://localhost:8060/api/v1.0/actuator/health");
-        SERVICE_HEALTH_URLS.put("Certificate Service",   "http://localhost:8051/actuator/health");
-        SERVICE_HEALTH_URLS.put("Verification Service",  "http://localhost:8053/actuator/health");
-        SERVICE_HEALTH_URLS.put("Blockchain Service",    "http://localhost:8052/actuator/health");
-        SERVICE_HEALTH_URLS.put("Eureka Server",         "http://localhost:8761/actuator/health");
-        SERVICE_HEALTH_URLS.put("Database (MySQL)",      "http://localhost:8060/api/v1.0/actuator/health"); // auth-service DB check
+    // Service health endpoints — configurable via environment variables / properties
+    @Value("${health.url.gateway:http://localhost:9000/actuator/health}")
+    private String gatewayHealthUrl;
+
+    @Value("${health.url.auth:http://localhost:8060/api/v1.0/actuator/health}")
+    private String authHealthUrl;
+
+    @Value("${health.url.credential:http://localhost:8051/actuator/health}")
+    private String credentialHealthUrl;
+
+    @Value("${health.url.verification:http://localhost:8053/actuator/health}")
+    private String verificationHealthUrl;
+
+    @Value("${health.url.blockchain:http://localhost:8052/actuator/health}")
+    private String blockchainHealthUrl;
+
+    @Value("${health.url.eureka:http://localhost:8761/actuator/health}")
+    private String eurekaHealthUrl;
+
+    private Map<String, String> getServiceHealthUrls() {
+        Map<String, String> urls = new LinkedHashMap<>();
+        urls.put("API Gateway",           gatewayHealthUrl);
+        urls.put("Auth Service",          authHealthUrl);
+        urls.put("Certificate Service",   credentialHealthUrl);
+        urls.put("Verification Service",  verificationHealthUrl);
+        urls.put("Blockchain Service",    blockchainHealthUrl);
+        urls.put("Eureka Server",         eurekaHealthUrl);
+        urls.put("Database (MySQL)",      authHealthUrl); // auth-service DB check
+        return urls;
     }
 
     @GetMapping("/{certificateId}")
@@ -47,10 +68,13 @@ public class VerificationController {
      */
     @GetMapping("/system-health")
     public ResponseEntity<List<Map<String, String>>> getSystemHealth() {
-        RestTemplate restTemplate = new RestTemplate();
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(5_000);
+        factory.setReadTimeout(5_000);
+        RestTemplate restTemplate = new RestTemplate(factory);
         List<Map<String, String>> healthList = new ArrayList<>();
 
-        for (Map.Entry<String, String> entry : SERVICE_HEALTH_URLS.entrySet()) {
+        for (Map.Entry<String, String> entry : getServiceHealthUrls().entrySet()) {
             String name = entry.getKey();
             String url  = entry.getValue();
             String status = "Down";

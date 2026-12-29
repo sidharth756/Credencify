@@ -2,7 +2,7 @@ import styles from "./LoginCard.module.css";
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 
-const GW = "http://" + window.location.hostname + ":9000";
+const GW = (import.meta.env.VITE_API_URL || "http://" + window.location.hostname + ":9000").replace(/\/+$/, "");
 
 function LoginCard() {
   const navigate = useNavigate();
@@ -45,7 +45,7 @@ function LoginCard() {
       }
     } catch (err) {
       console.error(err);
-      setError("Failed to connect to server. Is the gateway running on port 9000?");
+      setError("Failed to connect to server. Please check that the API gateway is running.");
     } finally {
       setLoading(false);
     }
@@ -123,4 +123,4 @@ function LoginCard() {
   );
 }
 
-export default LoginCard
+export default LoginCard;

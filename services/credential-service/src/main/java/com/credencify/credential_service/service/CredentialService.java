@@ -23,4 +23,5 @@ public interface CredentialService {
     java.util.List<CertificateEntity> getCertificatesByLearner(String learnerEmail);
     java.util.List<CertificateEntity> getCertificatesByLearnerId(String learnerId);
     CertificateEntity revokeCertificate(String certificateId);
+    void deleteCertificate(String certificateId);
 }

@@ -18,3 +18,26 @@
 
 # Node
 node_modules/
+
+# Build outputs
+**/target/
+frontend/dist/
+
+# Logs
+*.log
+
+# Local docs, notes & presentation assets (keep only root README.md)
+documentations/
+Learning-repo/
+presentation_scripts/
+HACKATHON_PRESENTATION.md
+instruction.md
+frontend/README.md
+services/*/HELP.md
+
+# Local Windows helper scripts
+start_all.bat
+stop_all.bat
+
+# SQL dumps
+*.sql

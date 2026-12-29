@@ -68,6 +68,14 @@ public class CredentialController {
         return ResponseEntity.ok(credentialService.revokeCertificate(certificateId));
     }
 
+    @DeleteMapping("/{certificateId}")
+    public ResponseEntity<Map<String, String>> deleteCertificate(@PathVariable String certificateId) {
+        credentialService.deleteCertificate(certificateId);
+        Map<String, String> res = new HashMap<>();
+        res.put("message", "Certificate deleted successfully");
+        return ResponseEntity.ok(res);
+    }
+
     // ─── ADMIN ENDPOINTS (Real Data) ─────────────────────────────────────
 
     /**

@@ -13,6 +13,7 @@ import com.credencify.verificationservice.respository.AuditLogRepository;
 import com.credencify.verificationservice.respository.VerificationLogRepository;
 import feign.FeignException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -30,6 +31,9 @@ public class VerificationServiceImpl implements VerificationService {
     private final CredentialClient credentialClient;
     private final VerificationLogRepository verificationLogRepository;
     private final AuditLogRepository auditLogRepository;
+
+    @Value("${ai.service.url:http://localhost:8059/api/v1.0/ai/ocr-extract}")
+    private String aiServiceUrl;
 
     private String normalizeHash(String h) {
         if (h == null) return "";
@@ -140,7 +144,7 @@ public class VerificationServiceImpl implements VerificationService {
                 new org.springframework.http.HttpEntity<>(body, headers);
 
             org.springframework.http.ResponseEntity<Map> response = 
-                restTemplate.postForEntity("http://localhost:8059/api/v1.0/ai/ocr-extract", requestEntity, Map.class);
+                restTemplate.postForEntity(aiServiceUrl, requestEntity, Map.class);
 
             if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
                 Map<?, ?> responseBody = response.getBody();

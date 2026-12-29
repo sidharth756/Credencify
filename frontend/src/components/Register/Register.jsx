@@ -3,7 +3,7 @@ import { FaUserCircle, FaUniversity, FaGraduationCap } from "react-icons/fa";
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 
-const GW = "http://" + window.location.hostname + ":9000";
+const GW = (import.meta.env.VITE_API_URL || "http://" + window.location.hostname + ":9000").replace(/\/+$/, "");
 
 function Register() {
   const navigate = useNavigate();

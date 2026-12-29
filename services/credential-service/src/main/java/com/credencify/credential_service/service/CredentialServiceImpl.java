@@ -135,4 +135,12 @@ public class CredentialServiceImpl implements CredentialService {
         cert.setStatus(CertificateStatus.REVOKED);
         return certificateRepository.save(cert);
     }
+
+    @Override
+    public void deleteCertificate(String certificateId) {
+        CertificateEntity cert = certificateRepository.findByCertificateId(certificateId);
+        if (cert != null) {
+            certificateRepository.delete(cert);
+        }
+    }
 }

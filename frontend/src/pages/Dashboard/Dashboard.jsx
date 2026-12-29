@@ -10,7 +10,7 @@ import InstitutionForm from "../../components/InstitutionForm/InstitutionForm";
 import Navbar from "../../components/Navbar/Navbar";
 import styles from "./Dashboard.module.css";
 
-const GW = "http://" + window.location.hostname + ":9000";
+const GW = (import.meta.env.VITE_API_URL || "http://" + window.location.hostname + ":9000").replace(/\/+$/, "");
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -199,11 +199,10 @@ function Dashboard() {
             failed: 0,
           });
         } else if (user.role === "LEARNER") {
-          const uniqueIssuers = new Set(dataList.map(c => c.institutionName)).size;
           setStats({
             total: dataList.length,
-            issued: dataList.length,
-            revoked: uniqueIssuers,
+            issued: dataList.filter(c => c.status === "ISSUED" || !c.status).length,
+            revoked: dataList.filter(c => c.status === "REVOKED" || c.status === "EXPIRED").length,
             failed: 0,
           });
         } else if (user.role === "ADMIN") {
@@ -321,6 +320,28 @@ function Dashboard() {
     } catch (e) {
       console.error(e);
       alert("Network error. Failed to connect to server.");
+    }
+  };
+
+  const handleDeleteClick = async (certId) => {
+    if (!window.confirm(`Are you sure you want to delete certificate ${certId}?`)) {
+      return;
+    }
+    
+    // Instantly remove from screen
+    setCertificates(prev => prev.filter(c => (c.certificateId || c.id) !== certId));
+
+    try {
+      const response = await fetch(`${GW}/api/certificates/${certId}`, {
+        method: "DELETE"
+      });
+      if (response.ok) {
+        console.log(`Certificate ${certId} deleted on backend.`);
+      } else {
+        console.warn("Backend delete endpoint response:", response.status);
+      }
+    } catch (e) {
+      console.error("Delete network error:", e);
     }
   };
 
@@ -495,7 +516,7 @@ function Dashboard() {
                           <td className={styles.certIdBlue}>{cert.certificateId}</td>
                           <td>{cert.courseName || "Full Stack Development"}</td>
                           <td>{cert.institutionName || "Credencify Academy"}</td>
-                          <td>{cert.createdAt ? new Date(cert.createdAt).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }) : "May 12, 2024"}</td>
+                          <td>{cert.createdAt ? new Date(cert.createdAt).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }) : new Date().toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}</td>
                           <td>
                             <span className={cert.status === "REVOKED" ? styles.pillExpired : styles.pillVerified}>
                               {cert.status === "REVOKED" ? "Expired" : "Verified"}
@@ -621,7 +642,7 @@ function Dashboard() {
                           <td>{cert.institutionName || "Credencify Academy"}</td>
                         )}
                         <td>
-                          {cert.createdAt ? new Date(cert.createdAt).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }) : "May 12, 2024"}
+                          {cert.createdAt ? new Date(cert.createdAt).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }) : new Date().toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}
                         </td>
                         <td>
                           <span className={cert.status === "REVOKED" ? styles.pillExpired : styles.pillVerified}>
@@ -657,11 +678,20 @@ function Dashboard() {
                               <button
                                 onClick={() => handleRevokeClick(cert.certificateId)}
                                 className={styles.viewAllBtn}
-                                style={{ padding: "4px 8px", fontSize: "12px", border: "1px solid #ef4444", color: "#ef4444", background: "transparent" }}
+                                style={{ padding: "4px 8px", fontSize: "12px", border: "1px solid #f59e0b", color: "#f59e0b", background: "transparent" }}
                               >
                                 Revoke
                               </button>
                             )}
+
+                            {/* Delete Action */}
+                            <button
+                              onClick={() => handleDeleteClick(cert.certificateId)}
+                              className={styles.viewAllBtn}
+                              style={{ padding: "4px 8px", fontSize: "12px", border: "1px solid #ef4444", color: "#ef4444", background: "transparent" }}
+                            >
+                              Delete
+                            </button>
                           </div>
                         </td>
                       </tr>
