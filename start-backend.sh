@@ -138,6 +138,7 @@ start_apps() {
     --spring.datasource.url="jdbc:mysql://${DB_HOST}:${DB_PORT}/credential_db?useSSL=false&allowPublicKeyRetrieval=true" \
     --spring.datasource.username="${DB_USER}" \
     --spring.datasource.password="${DB_PASS}" \
+    --spring.cloud.openfeign.client.config.blockchain-service.url="http://localhost:8052" \
     "${COMMON_DB_ARGS[@]}"
   wait_for_port "credential-service" 8051 120
 
@@ -154,6 +155,8 @@ start_apps() {
     --spring.datasource.url="jdbc:mysql://${DB_HOST}:${DB_PORT}/verification_db?useSSL=false&allowPublicKeyRetrieval=true" \
     --spring.datasource.username="${DB_USER}" \
     --spring.datasource.password="${DB_PASS}" \
+    --spring.cloud.openfeign.client.config.blockchain-service.url="http://localhost:8052" \
+    --spring.cloud.openfeign.client.config.credential-service.url="http://localhost:8051" \
     "${COMMON_DB_ARGS[@]}"
   wait_for_port "verification-service" 8053 120
 
