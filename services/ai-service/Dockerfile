@@ -24,8 +24,9 @@ COPY requirements.txt .
 # Install remaining Python dependencies
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Pre-download SpaCy lightweight NER english model
-RUN python -m spacy download en_core_web_sm
+# Pre-download SpaCy lightweight NER english model directly (avoids compatibility-API 404s)
+RUN pip install --no-cache-dir \
+    https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.7.1/en_core_web_sm-3.7.1-py3-none-any.whl
 
 # Create folder for EasyOCR model cache
 RUN mkdir -p /root/.EasyOCR
