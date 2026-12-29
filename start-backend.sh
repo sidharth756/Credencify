@@ -103,12 +103,18 @@ start_core() {
     "${COMMON_DB_ARGS[@]}"
   wait_for_port "auth-service" 8060 120
 
-  # 3. API Gateway (public PORT, default 9000) — direct routes to avoid Eureka DNS issues
+  # 3. API Gateway (public PORT) — pass full route definitions so CLI override never empties predicates
   start_service "gateway-service" "${JVM_OPTS_LIGHT}" -jar /app/gateway-service.jar \
     --server.port="${GATEWAY_PORT}" \
+    --spring.cloud.gateway.routes[0].id=verification-service \
     --spring.cloud.gateway.routes[0].uri="http://${APPS_HOST}:8053" \
+    --spring.cloud.gateway.routes[0].predicates[0]=Path=/api/v1.0/verify/** \
+    --spring.cloud.gateway.routes[1].id=auth-service \
     --spring.cloud.gateway.routes[1].uri="http://localhost:8060" \
-    --spring.cloud.gateway.routes[2].uri="http://${APPS_HOST}:8051"
+    --spring.cloud.gateway.routes[1].predicates[0]=Path=/api/v1.0/** \
+    --spring.cloud.gateway.routes[2].id=credential-service \
+    --spring.cloud.gateway.routes[2].uri="http://${APPS_HOST}:8051" \
+    --spring.cloud.gateway.routes[2].predicates[0]=Path=/api/certificates/**
   wait_for_port "gateway-service" "${GATEWAY_PORT}" 120
 
   echo "[credencify:core] Core services launched! Gateway listening on port ${GATEWAY_PORT}."
@@ -121,7 +127,7 @@ start_apps() {
 
   export HEALTH_URL_EUREKA="http://${CORE_HOST}:8761/actuator/health"
   export HEALTH_URL_AUTH="http://${CORE_HOST}:8060/api/v1.0/actuator/health"
-  export HEALTH_URL_GATEWAY="http://${CORE_HOST}:9000/actuator/health"
+  export HEALTH_URL_GATEWAY="http://${CORE_HOST}:${CORE_GATEWAY_PORT:-8080}/actuator/health"
   export HEALTH_URL_CREDENTIAL="http://localhost:8051/actuator/health"
   export HEALTH_URL_BLOCKCHAIN="http://localhost:8052/actuator/health"
   export HEALTH_URL_VERIFICATION="http://localhost:8053/actuator/health"
